@@ -73,12 +73,12 @@ partial class Form1
         crcDataGridView.DefaultCellStyle.SelectionForeColor = Color.White;
         crcDataGridView.Columns.AddRange(new DataGridViewColumn[]
         {
-            new DataGridViewTextBoxColumn { HeaderText = "Path", Name = "Path", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill },
-            new DataGridViewTextBoxColumn { HeaderText = "CRC", Name = "Crc", Width = 120 },
-            new DataGridViewTextBoxColumn { HeaderText = "Status", Name = "Status", Width = 100 },
-            new DataGridViewTextBoxColumn { HeaderText = "Size", Name = "Size", Width = 80 }
+            new DataGridViewTextBoxColumn { HeaderText = "Filename", Name = "Filename", Width = 180 },
+            new DataGridViewTextBoxColumn { HeaderText = "Relative Path", Name = "RelativePath", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill },
+            new DataGridViewTextBoxColumn { HeaderText = "CRC32", Name = "Crc", Width = 120 },
+            new DataGridViewTextBoxColumn { HeaderText = "Extension", Name = "Extension", Width = 90 },
+            new DataGridViewTextBoxColumn { HeaderText = "Status", Name = "Status", Width = 90 }
         });
-        crcDataGridView.Rows.Add("sample.bin", "00000000", "New", "0 KB");
 
         statusStrip1 = new StatusStrip();
         statusStrip1.BackColor = Color.FromArgb(28, 28, 28);
