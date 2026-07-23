@@ -16,11 +16,17 @@ partial class Form1
     private ToolStripButton addFolderButton = null!;
     private ToolStripButton calculateButton = null!;
     private ToolStripButton saveButton = null!;
+    private ToolStripButton exportSelectedButton = null!;
+    private ToolStripButton exportAllButton = null!;
+    private ComboBox filterComboBox = null!;
+    private TextBox searchTextBox = null!;
     private DataGridView crcDataGridView = null!;
     private StatusStrip statusStrip1 = null!;
-    private ToolStripStatusLabel totalFilesLabel = null!;
-    private ToolStripStatusLabel newFilesLabel = null!;
+    private ToolStripStatusLabel existingFilesLabel = null!;
     private ToolStripStatusLabel changedFilesLabel = null!;
+    private ToolStripStatusLabel newFilesLabel = null!;
+    private ToolStripStatusLabel missingFilesLabel = null!;
+    private ToolStripStatusLabel totalFilesLabel = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -54,7 +60,21 @@ partial class Form1
         addFolderButton = new ToolStripButton("Add Folder");
         calculateButton = new ToolStripButton("Calculate");
         saveButton = new ToolStripButton("Save");
-        toolStrip1.Items.AddRange(new ToolStripItem[] { openCrcDatButton, addFilesButton, addFolderButton, calculateButton, saveButton });
+        exportSelectedButton = new ToolStripButton("Export Selected");
+        exportAllButton = new ToolStripButton("Export All");
+        toolStrip1.Items.AddRange(new ToolStripItem[] { openCrcDatButton, addFilesButton, addFolderButton, calculateButton, saveButton, exportSelectedButton, exportAllButton });
+
+        filterComboBox = new ComboBox();
+        filterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        filterComboBox.Width = 140;
+        filterComboBox.Location = new Point(10, 38);
+        filterComboBox.Items.AddRange(new object[] { "All", "Existing", "Changed", "New", "Missing" });
+        filterComboBox.SelectedIndex = 0;
+
+        searchTextBox = new TextBox();
+        searchTextBox.Width = 260;
+        searchTextBox.Location = new Point(160, 38);
+        searchTextBox.PlaceholderText = "Search by filename, path, CRC...";
 
         crcDataGridView = new DataGridView();
         crcDataGridView.Dock = DockStyle.Fill;
@@ -64,6 +84,8 @@ partial class Form1
         crcDataGridView.AllowUserToAddRows = false;
         crcDataGridView.AllowUserToDeleteRows = false;
         crcDataGridView.ReadOnly = true;
+        crcDataGridView.MultiSelect = true;
+        crcDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         crcDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         crcDataGridView.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(45, 45, 45);
         crcDataGridView.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
@@ -75,18 +97,19 @@ partial class Form1
         {
             new DataGridViewTextBoxColumn { HeaderText = "Filename", Name = "Filename", Width = 180 },
             new DataGridViewTextBoxColumn { HeaderText = "Relative Path", Name = "RelativePath", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill },
-            new DataGridViewTextBoxColumn { HeaderText = "CRC32", Name = "Crc", Width = 120 },
-            new DataGridViewTextBoxColumn { HeaderText = "Extension", Name = "Extension", Width = 90 },
+            new DataGridViewTextBoxColumn { HeaderText = "CRC32", Name = "CRC", Width = 120 },
             new DataGridViewTextBoxColumn { HeaderText = "Status", Name = "Status", Width = 90 }
         });
 
         statusStrip1 = new StatusStrip();
         statusStrip1.BackColor = Color.FromArgb(28, 28, 28);
         statusStrip1.ForeColor = Color.White;
-        totalFilesLabel = new ToolStripStatusLabel("Total Files: 0");
-        newFilesLabel = new ToolStripStatusLabel("New: 0");
+        existingFilesLabel = new ToolStripStatusLabel("Existing: 0");
         changedFilesLabel = new ToolStripStatusLabel("Changed: 0");
-        statusStrip1.Items.AddRange(new ToolStripItem[] { totalFilesLabel, newFilesLabel, changedFilesLabel });
+        newFilesLabel = new ToolStripStatusLabel("New: 0");
+        missingFilesLabel = new ToolStripStatusLabel("Missing: 0");
+        totalFilesLabel = new ToolStripStatusLabel("Total: 0");
+        statusStrip1.Items.AddRange(new ToolStripItem[] { existingFilesLabel, changedFilesLabel, newFilesLabel, missingFilesLabel, totalFilesLabel });
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -99,6 +122,8 @@ partial class Form1
         MainMenuStrip = menuStrip1;
 
         Controls.Add(crcDataGridView);
+        Controls.Add(searchTextBox);
+        Controls.Add(filterComboBox);
         Controls.Add(statusStrip1);
         Controls.Add(toolStrip1);
         Controls.Add(menuStrip1);

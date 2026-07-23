@@ -36,15 +36,19 @@ public class FolderScanner
         {
             var filePath = files[index];
             var relativePath = GetRelativePath(fullRoot, filePath);
+            var normalizedPath = NormalizePath(relativePath);
 
             entries.Add(new CrcEntry
             {
                 FileName = Path.GetFileName(filePath),
-                RelativePath = relativePath,
+                RelativePath = normalizedPath,
+                FilePath = normalizedPath,
                 FullPath = filePath,
-                Crc = CRC32.ComputeFile(filePath),
+                ComparisonPath = normalizedPath,
+                CRC = CRC32.ComputeFile(filePath),
                 Extension = Path.GetExtension(filePath),
-                Status = "NEW"
+                Status = "NEW",
+                Exists = false
             });
 
             progress?.Invoke(index + 1, files.Count, filePath);
@@ -65,5 +69,12 @@ public class FolderScanner
         }
 
         return Path.GetFileName(filePath);
+    }
+
+    private static string NormalizePath(string path)
+    {
+        var normalized = path.Replace('/', '\\').Trim();
+        normalized = normalized.TrimStart('\\');
+        return normalized.Replace("\\\\", "\\").ToLowerInvariant();
     }
 }
